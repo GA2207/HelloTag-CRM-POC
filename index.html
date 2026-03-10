@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelloTag CRM - POC IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: #1a1a1a;
+            padding: 24px;
+            border-right: 1px solid #2a2a2a;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0088ff, #00d4ff);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .logo-text span {
+            color: #0088ff;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover {
+            background: #252525;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #0088ff20, #00d4ff10);
+            border: 1px solid #0088ff40;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #ff4444;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 260px;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0088ff, #00d4ff);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #252525;
+            color: white;
+            border: 1px solid #333;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.blue { background: #0088ff20; }
+        .stat-icon.green { background: #00ff8820; }
+        .stat-icon.orange { background: #ff880020; }
+        .stat-icon.purple { background: #8800ff20; }
+
+        .stat-trend {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+
+        .stat-trend.up {
+            background: #00ff8820;
+            color: #00ff88;
+        }
+
+        .stat-trend.down {
+            background: #ff444420;
+            color: #ff4444;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* Main Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+
+        /* Leads Table */
+        .card {
+            background: #1a1a1a;
+            border-radius: 16px;
+            border: 1px solid #2a2a2a;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .leads-table {
+            width: 100%;
+        }
+
+        .lead-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 120px;
+            padding: 16px 24px;
+            border-bottom: 1px solid #2a2a2a;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .lead-row:hover {
+            background: #252525;
+        }
+
+        .lead-row.header {
+            background: #151515;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .lead-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lead-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0088ff, #00d4ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .lead-name {
+            font-weight: 500;
+        }
+
+        .lead-company {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .score {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-bar {
+            width: 60px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .score-fill.hot { background: linear-gradient(90deg, #ff4444, #ff8800); }
+        .score-fill.warm { background: linear-gradient(90deg, #ff8800, #ffcc00); }
+        .score-fill.cold { background: linear-gradient(90deg, #0088ff, #00d4ff); }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.hot {
+            background: #ff444420;
+            color: #ff6666;
+        }
+
+        .status-badge.warm {
+            background: #ff880020;
+            color: #ffaa00;
+        }
+
+        .status-badge.new {
+            background: #0088ff20;
+            color: #00aaff;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            background: #0088ff;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #0099ff;
+            transform: translateY(-1px);
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-suggestion {
+            padding: 20px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #8800ff20, #ff00ff20);
+            border: 1px solid #8800ff40;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #cc88ff;
+            margin-bottom: 12px;
+        }
+
+        .ai-suggestion h4 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .ai-suggestion p {
+            font-size: 13px;
+            color: #aaa;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ai-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .ai-btn.primary {
+            background: linear-gradient(135deg, #8800ff, #ff00ff);
+            color: white;
+        }
+
+        .ai-btn.secondary {
+            background: #333;
+            color: white;
+        }
+
+        /* Email Preview */
+        .email-preview {
+            padding: 20px;
+            background: #151515;
+            margin: 16px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .email-to {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .email-subject {
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .email-body {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.scan { background: #0088ff30; }
+        .activity-icon.click { background: #00ff8830; }
+        .activity-icon.view { background: #ff880030; }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .activity-text strong {
+            color: #0088ff;
+        }
+
+        .activity-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* POC Badge */
+        .poc-badge {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 1px solid #0088ff;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(0, 136, 255, 0.2);
+        }
+
+        .poc-badge-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0088ff, #00d4ff);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poc-badge-text {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .poc-badge-text strong {
+            display: block;
+            color: white;
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        /* Scan Animation */
+        .scan-notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #1a1a1a, #252525);
+            border: 1px solid #00ff88;
+            padding: 16px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: slideIn 0.5s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .scan-notification .icon {
+            width: 48px;
+            height: 48px;
+            background: #00ff8820;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .scan-notification .text strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .scan-notification .text span {
+            font-size: 13px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification de scan en temps reel -->
+    <div class="scan-notification" id="scanNotif">
+        <div class="icon">📱</div>
+        <div class="text">
+            <strong>Nouveau scan detecte!</strong>
+            <span>Marie Laurent vient de scanner votre carte</span>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">H</div>
+            <div class="logo-text">Hello<span>Tag</span> CRM</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Principal</div>
+            <div class="nav-item active">
+                <span class="nav-icon">📊</span>
+                Dashboard
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">👥</span>
+                Prospects
+                <span class="nav-badge">12</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📇</span>
+                Mes Cartes
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📅</span>
+                Evenements
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">IA & Automatisation</div>
+            <div class="nav-item">
+                <span class="nav-icon">🤖</span>
+                Agent IA
+                <div class="live-dot"></div>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📧</span>
+                Relances Auto
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📈</span>
+                Analytics
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Parametres</div>
+            <div class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                Configuration
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">🔗</span>
+                Integrations
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+        <header class="header">
+            <h1>Dashboard</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary">Exporter CSV</button>
+                <button class="btn btn-primary">+ Nouveau Prospect</button>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon blue">📱</div>
+                    <span class="stat-trend up">Live</span>
+                </div>
+                <div class="stat-value" id="stat-scans">--</div>
+                <div class="stat-label">Total scans</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon green">🔥</div>
+                    <span class="stat-trend up">IA</span>
+                </div>
+                <div class="stat-value" id="stat-chauds">--</div>
+                <div class="stat-label">Leads chauds</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon orange">📧</div>
+                    <span class="stat-trend up">Auto</span>
+                </div>
+                <div class="stat-value" id="stat-relances">--</div>
+                <div class="stat-label">Relances envoyees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon purple">💰</div>
+                    <span class="stat-trend up">CRM</span>
+                </div>
+                <div class="stat-value" id="stat-conversions">--</div>
+                <div class="stat-label">Conversions</div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Leads Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Prospects Prioritaires</h3>
+                    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">Voir tout</button>
+                </div>
+                <div class="leads-table">
+                    <div class="lead-row header">
+                        <div>Prospect</div>
+                        <div>Score IA</div>
+                        <div>Scans</div>
+                        <div>Statut</div>
+                        <div>Action</div>
+                    </div>
+                    <div id="leads-body">
+                        <div style="padding: 24px; text-align:center; color:#666;">Chargement...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Panel -->
+            <div class="card ai-panel">
+                <div class="card-header">
+                    <h3 class="card-title">🤖 Assistant IA</h3>
+                    <div class="live-dot"></div>
+                </div>
+
+                <div class="ai-suggestion" id="ai-suggestion-box">
+                    <div class="ai-badge"><span>✨</span> Suggestion IA</div>
+                    <h4 id="ai-suggestion-title">Chargement...</h4>
+                    <p id="ai-suggestion-text" style="color:#aaa; font-size:13px; line-height:1.5; margin-bottom:16px;"></p>
+                    <div class="ai-actions">
+                        <button class="ai-btn primary" id="btn-generer">Generer la relance IA</button>
+                        <button class="ai-btn secondary" id="btn-ignorer">Ignorer</button>
+                    </div>
+                </div>
+
+                <div class="email-preview" id="email-preview" style="display:none;">
+                    <div class="email-header">
+                        <span class="email-to" id="email-to">A: --</span>
+                        <span style="color: #00ff88; font-size: 12px;">Genere par IA</span>
+                    </div>
+                    <div class="email-subject" id="email-subject"></div>
+                    <div class="email-body" id="email-body"></div>
+                </div>
+
+                <div class="ai-actions" id="email-actions" style="padding: 16px 20px; gap: 8px; display: none;">
+                    <button class="ai-btn primary" style="flex: 1;" id="btn-envoyer">📧 Envoyer</button>
+                    <button class="ai-btn secondary" style="flex: 1;" id="btn-modifier">✏️ Modifier</button>
+                </div>
+
+                <div class="card-header" style="margin-top: 8px;">
+                    <h3 class="card-title" style="font-size: 14px;">Activite Recente</h3>
+                </div>
+
+                <div id="activity-feed">
+                    <div style="padding: 16px 20px; color:#666; font-size:13px;">Chargement...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- POC Badge -->
+    <div class="poc-badge">
+        <div class="poc-badge-icon">🎓</div>
+        <div class="poc-badge-text">
+            <strong>POC - HelloTag CRM IA</strong>
+            Realise par Lukas HAULET & Guillaume AVERBOUCH | La Plateforme
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:8000';
+        let prospects = [];
+        let topProspect = null;
+        let currentRelanceId = null;
+
+        // ── UTILS ─────────────────────────────────────────────────────────────
+        function statutClass(statut) {
+            return { chaud: 'hot', tiede: 'warm', froid: 'cold', nouveau: 'new', converti: 'new' }[statut] || 'new';
+        }
+
+        function statutLabel(statut) {
+            return { chaud: 'Lead Chaud', tiede: 'Tiede', froid: 'Froid', nouveau: 'Nouveau', converti: 'Converti' }[statut] || statut;
+        }
+
+        function scoreClass(score) {
+            if (score >= 80) return 'hot';
+            if (score >= 50) return 'warm';
+            return 'cold';
+        }
+
+        function timeAgo(dateStr) {
+            const diff = Math.floor((Date.now() - new Date(dateStr + 'Z')) / 1000);
+            if (diff < 60) return 'Il y a quelques secondes';
+            if (diff < 3600) return `Il y a ${Math.floor(diff / 60)} min`;
+            if (diff < 86400) return `Il y a ${Math.floor(diff / 3600)}h`;
+            return `Il y a ${Math.floor(diff / 86400)}j`;
+        }
+
+        function liensLabel(lien) {
+            return { linkedin: 'clique sur LinkedIn', calendly: 'clique sur Calendly', pdf: 'telecharge un document', youtube: 'regarde une video', site: 'visite le site' }[lien] || 'scanne la carte';
+        }
+
+        function liensIcon(lien) {
+            return { linkedin: 'click', calendly: 'click', pdf: 'view', youtube: 'view', site: 'click' }[lien] || 'scan';
+        }
+
+        // ── STATS ─────────────────────────────────────────────────────────────
+        async function loadStats() {
+            const r = await fetch(`${API}/dashboard/stats`);
+            const s = await r.json();
+            document.getElementById('stat-scans').textContent = s.total_scans;
+            document.getElementById('stat-chauds').textContent = s.leads_chauds;
+            document.getElementById('stat-relances').textContent = s.relances_envoyees;
+            document.getElementById('stat-conversions').textContent = s.conversions;
+        }
+
+        // ── PROSPECTS TABLE ───────────────────────────────────────────────────
+        async function loadProspects() {
+            const r = await fetch(`${API}/prospects/`);
+            prospects = await r.json();
+
+            const tbody = document.getElementById('leads-body');
+            tbody.innerHTML = '';
+
+            prospects.forEach(p => {
+                const initiales = (p.prenom[0] + p.nom[0]).toUpperCase();
+                const sc = scoreClass(p.score);
+                const row = document.createElement('div');
+                row.className = 'lead-row';
+                row.innerHTML = `
+                    <div class="lead-info">
+                        <div class="lead-avatar">${initiales}</div>
+                        <div>
+                            <div class="lead-name">${p.prenom} ${p.nom}</div>
+                            <div class="lead-company">${p.poste || ''} ${p.entreprise ? '- ' + p.entreprise : ''}</div>
+                        </div>
+                    </div>
+                    <div class="score">
+                        <div class="score-bar"><div class="score-fill ${sc}" style="width:${p.score}%"></div></div>
+                        <span>${p.score}</span>
+                    </div>
+                    <div>${p.scans.length} scan${p.scans.length > 1 ? 's' : ''}</div>
+                    <div><span class="status-badge ${statutClass(p.statut)}">${statutLabel(p.statut)}</span></div>
+                    <div><button class="action-btn" onclick="selectionnerProspect(${p.id})">Relancer</button></div>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Mise à jour badge sidebar
+            document.querySelector('.nav-badge').textContent = prospects.length;
+
+            // Charger activite depuis les scans
+            loadActivity();
+
+            // Suggestion IA = lead chaud en tête
+            topProspect = prospects.find(p => p.statut === 'chaud') || prospects[0];
+            if (topProspect) afficherSuggestion(topProspect);
+        }
+
+        // ── SUGGESTION IA ─────────────────────────────────────────────────────
+        function afficherSuggestion(p) {
+            const liens = p.scans.map(s => s.lien_clique).filter(Boolean);
+            const hasCalendly = liens.includes('calendly');
+            const nbLinkedin = liens.filter(l => l === 'linkedin').length;
+
+            let desc = `<strong>${p.prenom} ${p.nom}</strong> a scanne la carte ${p.scans.length} fois`;
+            if (hasCalendly) desc += ', a clique sur Calendly (intention de RDV)';
+            if (nbLinkedin > 1) desc += `, a consulte LinkedIn ${nbLinkedin} fois`;
+            desc += '. Signal detecte par l\'IA.';
+
+            document.getElementById('ai-suggestion-title').textContent = 'Relance prioritaire detectee';
+            document.getElementById('ai-suggestion-text').innerHTML = desc;
+
+            document.getElementById('btn-generer').onclick = () => genererRelance(p.id);
+            document.getElementById('btn-ignorer').onclick = () => {
+                document.getElementById('ai-suggestion-box').style.display = 'none';
+                document.getElementById('email-preview').style.display = 'none';
+                document.getElementById('email-actions').style.display = 'none';
+            };
+        }
+
+        // ── SELECTION DEPUIS TABLEAU ──────────────────────────────────────────
+        function selectionnerProspect(id) {
+            const p = prospects.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('ai-suggestion-box').style.display = 'block';
+            document.getElementById('email-preview').style.display = 'none';
+            document.getElementById('email-actions').style.display = 'none';
+            afficherSuggestion(p);
+            document.getElementById('ai-suggestion-box').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ── GENERER RELANCE IA ────────────────────────────────────────────────
+        async function genererRelance(prospectId) {
+            const p = prospects.find(x => x.id === prospectId);
+            const btn = document.getElementById('btn-generer');
+            btn.textContent = 'Generation en cours...';
+            btn.disabled = true;
+
+            try {
+                const r = await fetch(`${API}/relances/generer/${prospectId}`, { method: 'POST' });
+                if (!r.ok) throw new Error(await r.text());
+                const relance = await r.json();
+                currentRelanceId = relance.id;
+
+                document.getElementById('email-to').textContent = `A: ${p?.email || p?.prenom + ' ' + p?.nom}`;
+                document.getElementById('email-subject').textContent = relance.sujet;
+                document.getElementById('email-body').innerHTML = relance.corps.replace(/\n/g, '<br>');
+                document.getElementById('email-preview').style.display = 'block';
+                document.getElementById('email-actions').style.display = 'flex';
+
+                document.getElementById('btn-envoyer').onclick = () => majRelance(relance.id, 'envoyee');
+                document.getElementById('btn-modifier').onclick = () => alert('Fonctionnalite de modification a venir.');
+
+            } catch (e) {
+                alert('Erreur lors de la generation : verifiez votre cle OpenAI dans le fichier .env');
+            } finally {
+                btn.textContent = 'Generer la relance IA';
+                btn.disabled = false;
+            }
+        }
+
+        // ── MAJ STATUT RELANCE ────────────────────────────────────────────────
+        async function majRelance(id, statut) {
+            await fetch(`${API}/relances/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ statut })
+            });
+            if (statut === 'envoyee') {
+                document.getElementById('email-actions').innerHTML = '<div style="padding:0 0 8px;color:#00ff88;font-size:13px;">Email marque comme envoye !</div>';
+            }
+            loadStats();
+        }
+
+        // ── ACTIVITE RECENTE ──────────────────────────────────────────────────
+        function loadActivity() {
+            const feed = document.getElementById('activity-feed');
+            feed.innerHTML = '';
+
+            // Collecte tous les scans de tous les prospects
+            const allScans = [];
+            prospects.forEach(p => {
+                p.scans.forEach(s => allScans.push({ ...s, prospect: p }));
+            });
+
+            // Trie par date décroissante, garde les 5 derniers
+            allScans.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const recents = allScans.slice(0, 5);
+
+            if (recents.length === 0) {
+                feed.innerHTML = '<div style="padding:16px 20px;color:#666;font-size:13px;">Aucune activite</div>';
+                return;
+            }
+
+            recents.forEach(s => {
+                const iconClass = s.lien_clique ? liensIcon(s.lien_clique) : 'scan';
+                const icon = s.lien_clique ? '🔗' : '📱';
+                const action = s.lien_clique ? liensLabel(s.lien_clique) : 'scanne la carte';
+                const nom = `${s.prospect.prenom} ${s.prospect.nom}`;
+                feed.innerHTML += `
+                    <div class="activity-item">
+                        <div class="activity-icon ${iconClass}">${icon}</div>
+                        <div class="activity-content">
+                            <div class="activity-text"><strong>${nom}</strong> a ${action}</div>
+                            <div class="activity-time">${timeAgo(s.timestamp)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ── NOTIFICATION SCAN ─────────────────────────────────────────────────
+        setTimeout(() => {
+            document.getElementById('scanNotif').style.display = 'none';
+        }, 5000);
+
+        // ── INIT ──────────────────────────────────────────────────────────────
+        async function init() {
+            await Promise.all([loadStats(), loadProspects()]);
+            // Rafraichissement toutes les 30 secondes
+            setInterval(() => Promise.all([loadStats(), loadProspects()]), 30000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

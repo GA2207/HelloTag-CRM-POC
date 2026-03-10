@@ -1,0 +1,10 @@
+prospect_id,lien_clique,recurrent
+1,linkedin,false
+1,calendly,true
+1,linkedin,true
+2,linkedin,false
+2,pdf,false
+3,site,false
+4,linkedin,false
+4,calendly,true
+5,youtube,false
